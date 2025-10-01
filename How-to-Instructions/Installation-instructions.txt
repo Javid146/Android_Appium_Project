@@ -1,0 +1,277 @@
+1. Download and install Android Studio: https://developer.android.com/studio
+
+2. After installing, Android Studio creates the SDK in a path.
+- On Windows: usually C:\Users\<YourUser>\AppData\Local\Android\Sdk
+- On Mac/Linux: usually ~/Library/Android/sdk or ~/Android/Sdk
+
+3. Create an environment variable named ANDROID_HOME → point it to your SDK folder path.
+Also, add these two to Path under System Variables:
+C:\Users\Dell\AppData\Local\Android\Sdk\platform-tools
+C:\Users\Dell\AppData\Local\Android\Sdk\tools
+C:\Users\Dell\AppData\Local\Android\Sdk\tools\bin
+tools folder is not available in SDK folder. To enable it go to:
+Android studio app -> Tools -> SDK Manager -> SDK Tools -> Uncheck "Hide Obsolete Packages" box -> Check "Android SDK Tools (Obsolete)" -> tools folder will be downloaded in SDK folder.
+
+4. Open Android Studio & configure Emulator
+- Open Android Studio → go to Tools → Device Manager (wait for loading done at the bottom first).
+- Create Android Virtual Device (AVD), pick a device (e.g., Pixel 6), and download a system image (API level 30+ recommended).
+
+5. Check Emulator
+- Start the emulator from Tools → Device Manager
+
+6. Open emulator from CMD
+After emulator is created close Android Studio. It slows laptop. Open emulator from CMD: 
+- Get installed emulators list: emulator -list-avds
+- Select emulator and open: emulator -avd Pixel_9
+
+7. Install node.js and add NODE_HOME and bin file paths in environment variables.
+
+8. Install Appium Server globally from node.js:
+- npm install -g appium
+
+9. Download Appium Java client jar -> specifies tests will be run in java. (not JS or Python etc.)
+- https://repo1.maven.org/maven2/io/appium/java-client -> download latest jar file
+- Add jar to lib folder in project and replace with existing java-client jar in .vscode\settings.json in project. 
+
+10. From VsCode Extensions add:
+- Extension Pack for Java (installs Java support, debugger, Maven helpers)
+- Project Manager for Java
+
+11. At bottom left in Java Projects/Referenced Libraries add Java jar file from step 9.
+
+12. Download Selenium jar for Java zip file: https://www.selenium.dev/downloads/
+- In Appium\lib folder create selenium folder
+- Extract all from zip -> Cut all jars from extracted folder and paste in lib folder -> delete the leftover ZIP and any unnecessary files/folders
+13. Add pasted jar in Referenced Libraries at bottom left on VsCode
+
+14. Install UIAutomator2 (for android automation) for android from terminal: appium driver install uiautomator2
+
+15. Download: APIDemos app apk file from google. If you download old file it will fail. I downloaded apps_resources\ApiDemos-debug.apk
+It’s a sample Android app provided by Google to practice Appium automation on a simple app.
+It has buttons, lists, text inputs, and other UI elements — perfect for learning automation.
+
+
+
+
+Now we have these versions that are compatible:
+java version: 24.0.2 (might need to switch to 17 or 21 as well)
+appium version: 3.0.2
+Pixel_9 API level 35
+java-client: 9.5.0
+selenium: 4.35.0
+
+
+
+
+
+/*
+ * ============================================
+ * Run Test on Native App (ApiDemos-debug.apk)
+ * ============================================
+ *
+ * 1. Add APK to Project:
+ *    - Download the app (e.g., ApiDemos-debug.apk) from a trusted source.
+ *    - Place the APK inside your project folder: apps_resources/
+ *    - In global.properties:
+ *         demoApp=ApiDemos-debug.apk
+ *
+ *    - In Base class:
+ *         String appConfigValue = prop.getProperty(appName); 
+ *         if (appConfigValue != null && appConfigValue.endsWith(".apk")) {
+ *             File folderPath = new File("apps_resources");
+ *             File appFile = new File(folderPath, appConfigValue);
+ *             options.setApp(appFile.getAbsolutePath());
+ *         }
+ *
+ *
+ * 2. Start Appium Emulator via CMD:
+ *    - Get list of emulators:
+ *         emulator -list-avds
+ *    - Start desired emulator:
+ *         emulator -avd Pixel_9
+ *
+ *
+ * 3. Install and Use Appium Inspector (Appium 3+):
+ *    - Install inspector plugin:
+ *         appium plugin install inspector
+ *
+ *    - Start Appium server with plugin enabled:
+ *         appium --use-plugins=inspector --allow-cors
+ *
+ *    - Open Inspector in browser:
+ *         http://localhost:4723/inspector
+ *
+ *
+ * 4. Set Desired Capabilities in Inspector to inspect elements:
+ *    {
+ *      "platformName": "Android",
+ *      "automationName": "UiAutomator2",
+ *      "deviceName": "Pixel_9",
+ *      "app": "C:\\Users\\Dell\\OneDrive\\Desktop\\QA Skills\\Appium\\apps_resources\\ApiDemos-debug.apk",
+ *      "noReset": true,
+ *      "newCommandTimeout": 300
+ *    }
+ *
+ */
+
+
+4. To check if appium runs: netstat -ano | findstr 4723 
+To kill running appium (F-force, PID-process id): taskkill /PID <process id on console> /F
+or
+CTRL + C
+
+
+
+/*
+ * =======================================
+ * Run Test on Emulator Chrome Browser
+ * =======================================
+ *
+ * 1. Add ChromeDriver to Project:
+ *    - Download a compatible ChromeDriver version matching the Chrome version on your emulator.
+ *      You can get it from: https://chromedriver.chromium.org/downloads
+ *
+ *    - Place the chromedriver executable (e.g., chromedriver.exe) inside your project folder:
+ *         chromedriver/
+ *
+ *    - In global.properties:
+ *         chromeDriverPath=chromedriver/chromedriver.exe
+ *
+ *
+ * 2. Configure Capabilities for Browser Testing:
+ *    - In the Base class:
+ *
+ *        if (appName.contains("chrome")) {
+ *            options.withBrowserName("Chrome");
+ *            options.setChromedriverExecutable(chromeDriverPath);
+ *        }
+ *
+ *    - This will launch Chrome on the emulator for web automation.
+ *
+ *
+ * 💡 Tip:
+ *    - Make sure the emulator has Chrome installed.
+ *    - Use Appium Inspector (as described in native app section) to inspect mobile web elements.
+ *
+ *
+ * Capabilities for Appium Inspector:
+ * {
+ *   "platformName": "Android",
+ *   "automationName": "UiAutomator2",
+ *   "deviceName": "Pixel_9",                             
+ *   "browserName": "Chrome",
+ *   "chromedriverExecutable": "C:\\path\\to\\chromedriver.exe", 
+ *   "noReset": true,
+ *   "newCommandTimeout": 300
+ * }
+ */
+
+
+
+
+/*
+ * ============================================
+ * Set App Package and App Activity Capabilities
+ * ============================================
+ *
+ * options.setAppPackage(appConfigValue);
+ * - Specifies the package name of the installed app (e.g., "net.one97.paytm").
+ * - Informs Appium which app to target on the device/emulator.
+ *
+ * options.setAppActivity(appActivity);
+ * - Specifies the entry activity of the app (e.g., "net.one97.paytm/.landingpage.activity.AJRMainActivity").
+ * - Defines the screen or activity Appium should launch at test start.
+ *
+ * Finding Package and Activity Names:
+ * - Use an APK Info app on your Android emulator/device to find the app's package name and main activity.
+ * - Then, run the following command in your terminal/command prompt to get detailed info including activities:
+ *     adb shell "dumpsys package <package_name_from_apk_info>"
+ *   Example:
+ *     adb shell "dumpsys package net.one97.paytm"
+ * - Look under the 'activities' section to find all available activities to interact with.
+ *
+ * Important:
+ * - Both values must correspond exactly to the installed app's package and activity names.
+ *
+ * Example from global.properties:
+ * paytmApp=net.one97.paytm
+ * appActivity=net.one97.paytm/.landingpage.activity.AJRMainActivity
+ *
+ * JSON Capabilities for Appium Inspector:
+ * {
+ *   "platformName": "Android",
+ *   "automationName": "UiAutomator2",
+ *   "deviceName": "Pixel_9",                              // Replace with your emulator/device name
+ *   "appPackage": "net.one97.paytm",                     // Replace with required package and activity
+ *   "appActivity": "net.one97.paytm/.landingpage.activity.AJRMainActivity",
+ *   "noReset": true,
+ *   "newCommandTimeout": 300
+ * }
+ */
+
+
+
+
+/*
+ * ==========================================
+ * Run Test on Hybrid App (Native + Web View)
+ * ==========================================
+ *
+ * Hybrid apps combine native components with embedded web views.
+ * In testing, you typically start interacting with the native app,
+ * then switch context to the web view (browser) inside the app.
+ *
+ * 1. Requirements:
+ *    - The app must have a WebView (embedded browser) component.
+ *    - ChromeDriver must be compatible with the WebView's Chrome version.
+ *      You can get the matching ChromeDriver from:
+ *      https://chromedriver.chromium.org/downloads
+ *
+ * 2. Add ChromeDriver Executable to Project:
+ *    - Download the appropriate ChromeDriver executable.
+ *    - Place it inside your project folder, e.g., "chromedriver/"
+ *    - Add this path to your global.properties:
+ *         chromeDriverPath=chromedriver/chromedriver.exe
+ *
+ * 3. Update Base Class Capabilities:
+ *
+ *    if (appName.contains("chrome")) {
+ *        options.withBrowserName("Chrome");
+ *        options.setChromedriverExecutable(chromeDriverPath);
+ *    }
+ *
+ *    For hybrid apps (native + webview), you set:
+ *
+ *        // To run native app's specific activity:
+ *        options.setAppPackage(appPackage);
+ *        options.setAppActivity(appActivity);
+ *        options.setChromedriverExecutable(chromeDriverPath);
+ *
+ *        // OR, to run native app from APK file start:
+ *        options.setApp(appName);
+ *
+ *    This enables Appium to automate both native and web view contexts.
+ *
+ * 4. Test Execution Flow:
+ *    - Start automation on the native app context.
+ *    - Use driver.getContextHandles() to list available contexts (NATIVE_APP, WEBVIEW_...).
+ *    - Switch to the web view context to interact with web elements.
+ *      e.g., driver.context("WEBVIEW_net.one97.paytm");
+ *
+ * 5. Capabilities JSON for Appium Inspector:
+ * {
+ *   "platformName": "Android",
+ *   "automationName": "UiAutomator2",
+ *   "deviceName": "Pixel_9",                                 // Replace with your emulator/device name
+ *   "appPackage": "net.one97.paytm",
+ *   "appActivity": "net.one97.paytm/.landingpage.activity.AJRMainActivity",
+ *   "chromedriverExecutable": "C:\\path\\to\\chromedriver.exe",  // Path to ChromeDriver executable
+ *   "noReset": true,
+ *   "newCommandTimeout": 300
+ * }
+ *
+ * 💡 Tips:
+ * - Ensure the WebView debugging is enabled in your app (setWebContentsDebuggingEnabled(true)).
+ * - Use Appium Inspector or driver.getContextHandles() to verify available contexts.
+ * - Switch between native and webview contexts as needed for your test flow.
+ */

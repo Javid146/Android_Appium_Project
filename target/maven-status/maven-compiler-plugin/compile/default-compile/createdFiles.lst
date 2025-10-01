@@ -1,0 +1,6 @@
+pages\apiDemosAppPages\GesturesPage.class
+pages\utils\WaitUtil.class
+pages\generalStorePages\GeneralStorePage.class
+pages\browserPages\BrowserPage.class
+pages\apiDemosAppPages\BasicsPage.class
+pages\apiDemosAppPages\ViewsPage.class

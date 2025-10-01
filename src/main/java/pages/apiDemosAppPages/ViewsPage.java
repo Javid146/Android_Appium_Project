@@ -1,0 +1,28 @@
+package pages.apiDemosAppPages;
+
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.PageFactory;
+
+import io.appium.java_client.AppiumDriver;
+import io.appium.java_client.pagefactory.AndroidFindBy;
+import io.appium.java_client.pagefactory.AppiumFieldDecorator;
+import java.time.Duration;
+import java.util.List;
+
+public class ViewsPage {
+
+    // Constructor
+    public ViewsPage(AppiumDriver driver) {
+        // AppiumFieldDecorator is needed when using Page Factory with Appium mobile
+        // elements
+        PageFactory.initElements(new AppiumFieldDecorator(driver, Duration.ofSeconds(10)), this);
+    }
+
+    @AndroidFindBy(uiAutomator = "new UiSelector().text(\"Views\")")
+    public WebElement views;
+
+    // List of all clickable elements
+    // AppiumBy.androidUIAutomator("new UiSelector().property(value)");
+    @AndroidFindBy(uiAutomator = "new UiSelector().clickable(true)")
+    public List<WebElement> clickableElements;
+}

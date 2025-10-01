@@ -1,0 +1,11 @@
+tests\apiDemosApp\GesturesTest.class
+tests\util\ActionUtil.class
+tests\paytmApp\baseApp2.class
+tests\generalStore\baseApp4.class
+listener\Listeners.class
+tests\chromeBrowserTests\BrowserTest.class
+tests\apiDemosApp\AppiumByTest.class
+tests\apiDemosApp\BasicsTest.class
+tests\paytmApp\appiumBy2Test.class
+tests\generalStore\GeneralStoreTest.class
+base\Base.class
